@@ -1,9 +1,9 @@
 <div align="center">
   <img src="INSERT IMAGE LINK HERE" alt="Spear Config icon" width="128">
   <h1>Spear Config</h1>
-  <p>One polished control surface for every vanilla spear on your Paper server.</p>
+  <p>One polished control surface for every vanilla spear on Paper and compatible forks.</p>
   <p>
-    <img alt="Paper" src="https://img.shields.io/badge/platform-Paper-1f8acb">
+    <img alt="Paper and Purpur" src="https://img.shields.io/badge/platform-Paper%20%7C%20Purpur-1f8acb">
     <img alt="Server versions 26.1–26.2" src="https://img.shields.io/badge/server-26.1%E2%80%9326.2-5c7cfa">
     <img alt="GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-a32d2a">
   </p>
@@ -42,12 +42,12 @@ Optional interval broadcasts show each inventory owner's name, dimension, and co
 
 ## Install
 
-1. Install a supported [Paper server](https://papermc.io/downloads/paper).
+1. Install [Paper](https://papermc.io/downloads/paper), [Purpur](https://purpurmc.org/downloads), or another server fork that preserves compatibility with the Paper 26.1 API.
 2. Download Spear Config from [Modrinth](https://modrinth.com/project/spear-config).
 3. Drop the downloaded jar into the server's `plugins/` folder.
 4. Start or restart the server, then edit `plugins/SpearConfig/config.yml` if desired.
 
-> **Supported versions:** Paper 26.1–26.2 on Java 25. Paper dropped Spigot-runtime remapping in 26.1, so Spear Config is Paper-only.
+> **Supported platforms:** Paper and Paper-compatible downstream forks, including Purpur, on server versions 26.1–26.2 with Java 25. Spear Config is packaged as a Bukkit-style plugin, but its combat and registry features use Paper-only APIs; plain CraftBukkit and Spigot are therefore not supported.
 
 ## Use
 
