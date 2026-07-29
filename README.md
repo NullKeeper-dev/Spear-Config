@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="INSERT IMAGE LINK HERE" alt="Spear Config icon" width="128">
+  <img src="https://cdn.modrinth.com/data/wK0KsjhL/802bca3b5eeff0585f08f7fdb0a2b65678843291_96.webp" alt="Spear Config icon" width="128">
   <h1>Spear Config</h1>
   <p>One polished control surface for every vanilla spear on Paper and compatible forks.</p>
   <p>
@@ -20,25 +20,25 @@
 
 Eight mirrored categories keep every setting within a predictable click path.
 
-![Spear Config main menu](INSERT IMAGE LINK HERE)
+![Spear Config main menu](https://cdn.modrinth.com/data/wK0KsjhL/images/84203c7f21283de29a99d302ac72eee4e4818f5b.png)
 
 ### Stop crafting cleanly at each tier limit
 
 The recipe result becomes an explanatory barrier, while the craft event remains protected against bypasses.
 
-![Blocked spear recipe](INSERT IMAGE LINK HERE)
+![Blocked spear recipe](https://cdn.modrinth.com/data/wK0KsjhL/images/41ce48980e8931784f120f47519b181767988ec2.png)
 
 ### Control only the enchantments Paper says are valid
 
 Compatible enchantments are discovered from the running server and presented as readable, paginated book rows with individual allow and exact-level controls.
 
-![Spear enchantment controls](INSERT IMAGE LINK HERE)
+![Spear enchantment controls](https://cdn.modrinth.com/data/wK0KsjhL/images/6604904e8677f4d19810bc334c38317f10a5e7a2.png)
 
 ### Reveal current spear owners
 
 Optional interval broadcasts show each inventory owner's name, dimension, and coordinates.
 
-![Spear owner position broadcast](INSERT IMAGE LINK HERE)
+![Spear owner position broadcast](https://cdn.modrinth.com/data/wK0KsjhL/images/131906f8847cee9817324f6327ba4e5cbaca1666.png)
 
 ## Install
 
