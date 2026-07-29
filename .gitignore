@@ -1,0 +1,29 @@
+AGENTS.md
+
+# Gradle
+.gradle/
+build/
+
+# Local Paper server data
+run/
+
+# Local environment and machine-specific configuration
+.env
+.env.*
+!.env.example
+local.properties
+
+# IDEs and editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+*.code-workspace
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
