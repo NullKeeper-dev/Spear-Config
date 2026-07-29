@@ -34,7 +34,7 @@ class CooldownManagerTest {
     }
 
     @Test
-    void zeroSecondsDisablesCooldown() {
+    void zeroSecondsAllowsEveryUse() {
         CooldownManager manager = new CooldownManager(() -> 0L);
         UUID playerId = UUID.randomUUID();
 

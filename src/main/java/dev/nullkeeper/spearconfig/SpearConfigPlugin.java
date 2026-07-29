@@ -10,6 +10,7 @@ package dev.nullkeeper.spearconfig;
 
 import dev.nullkeeper.spearconfig.command.SpearConfigCommand;
 import dev.nullkeeper.spearconfig.config.PluginSettings;
+import dev.nullkeeper.spearconfig.gui.ChatInputManager;
 import dev.nullkeeper.spearconfig.gui.ConfigGui;
 import dev.nullkeeper.spearconfig.listener.AttackCooldownListener;
 import dev.nullkeeper.spearconfig.listener.CraftLimitListener;
@@ -32,6 +33,7 @@ public final class SpearConfigPlugin extends JavaPlugin {
     private CooldownManager cooldowns;
     private VisualService visualService;
     private RevealService revealService;
+    private ChatInputManager chatInputManager;
     private ConfigGui configGui;
 
     @Override
@@ -43,7 +45,8 @@ public final class SpearConfigPlugin extends JavaPlugin {
         cooldowns = new CooldownManager();
         visualService = new VisualService(this, settings, tracker);
         revealService = new RevealService(this, settings, tracker);
-        configGui = new ConfigGui(this, settings, tracker);
+        chatInputManager = new ChatInputManager(this);
+        configGui = new ConfigGui(this, settings, tracker, chatInputManager);
 
         settings.reload();
         tracker.refreshOnlinePlayers();
@@ -54,6 +57,7 @@ public final class SpearConfigPlugin extends JavaPlugin {
         pluginManager.registerEvents(new AttackCooldownListener(settings, cooldowns), this);
         pluginManager.registerEvents(new EnchantmentListener(settings), this);
         pluginManager.registerEvents(visualService, this);
+        pluginManager.registerEvents(chatInputManager, this);
         pluginManager.registerEvents(configGui, this);
 
         SpearConfigCommand commandHandler = new SpearConfigCommand(this, settings, tracker, configGui);
@@ -76,6 +80,9 @@ public final class SpearConfigPlugin extends JavaPlugin {
         }
         if (visualService != null) {
             visualService.stop();
+        }
+        if (chatInputManager != null) {
+            chatInputManager.clear();
         }
     }
 

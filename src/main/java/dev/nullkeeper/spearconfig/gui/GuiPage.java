@@ -14,7 +14,6 @@ public enum GuiPage {
     COOLDOWNS,
     MOB_DROPS,
     ENCHANTMENTS,
-    ENCHANTMENT_DETAIL,
     VISUALS,
     REVEAL,
     ANNOUNCEMENTS,

@@ -12,10 +12,12 @@ import dev.nullkeeper.spearconfig.SpearConfigPlugin;
 import dev.nullkeeper.spearconfig.config.PluginSettings;
 import dev.nullkeeper.spearconfig.model.SpearTier;
 import dev.nullkeeper.spearconfig.service.SpearTracker;
+import java.time.Duration;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -62,7 +64,9 @@ public final class CraftLimitListener implements Listener {
         int craftedAmount = calculateCraftedAmount(event);
         int limit = settings.limit(tier);
         int tracked = tracker.count(tier);
-        int remaining = limit == 0 ? Integer.MAX_VALUE : Math.max(0, limit - tracked);
+        int remaining = settings.limitEnabled(tier)
+            ? Math.max(0, limit - tracked)
+            : Integer.MAX_VALUE;
 
         if (remaining == 0 || craftedAmount > remaining) {
             event.setCancelled(true);
@@ -90,18 +94,44 @@ public final class CraftLimitListener implements Listener {
         int craftedAmount = calculateCraftedAmount(event);
         int limit = settings.limit(tier);
         tracker.increment(tier, craftedAmount);
-        if (settings.announcements()) {
+        boolean reachedLimit = settings.limitEnabled(tier) && tracker.count(tier) >= limit;
+
+        if (settings.chatAnnouncements()) {
             Bukkit.broadcast(Component.text(
                 event.getWhoClicked().getName() + " crafted "
                     + craftedAmount + " " + tier.displayName().toLowerCase()
                     + " spear" + (craftedAmount == 1 ? "" : "s") + ".",
                 settings.color().textColor()
             ));
-            if (limit > 0 && tracker.count(tier) >= limit) {
+            if (reachedLimit) {
                 Bukkit.broadcast(Component.text(
                     tier.displayName() + " spear crafting has reached its limit of " + limit + ".",
                     NamedTextColor.RED
                 ));
+            }
+        }
+        if (settings.titleAnnouncements()) {
+            showTitle(
+                Component.text("Spear Crafted", settings.color().textColor()),
+                Component.text(
+                    event.getWhoClicked().getName() + " crafted "
+                        + craftedAmount + " " + tier.displayName().toLowerCase()
+                        + " spear" + (craftedAmount == 1 ? "" : "s"),
+                    NamedTextColor.GRAY
+                )
+            );
+            if (reachedLimit) {
+                plugin.getServer().getScheduler().runTaskLater(
+                    plugin,
+                    () -> showTitle(
+                        Component.text("Limit Reached", NamedTextColor.RED),
+                        Component.text(
+                            tier.displayName() + " spear limit: " + limit,
+                            NamedTextColor.YELLOW
+                        )
+                    ),
+                    40L
+                );
             }
         }
 
@@ -109,8 +139,7 @@ public final class CraftLimitListener implements Listener {
     }
 
     private boolean isAtLimit(SpearTier tier) {
-        int limit = settings.limit(tier);
-        return limit > 0 && tracker.count(tier) >= limit;
+        return settings.limitEnabled(tier) && tracker.count(tier) >= settings.limit(tier);
     }
 
     private static SpearTier recipeTier(ItemStack result) {
@@ -144,19 +173,37 @@ public final class CraftLimitListener implements Listener {
             tier.displayName() + " Spear Limit Reached",
             NamedTextColor.RED,
             TextDecoration.BOLD
-        ));
+        ).decoration(TextDecoration.ITALIC, false));
         meta.lore(List.of(
-            Component.text("This recipe is currently unavailable.", NamedTextColor.GRAY),
+            Component.text(
+                "This recipe is currently unavailable.",
+                NamedTextColor.GRAY
+            ).decoration(TextDecoration.ITALIC, false),
             Component.text(
                 "Tracked: " + tracker.count(tier) + " / " + limit,
                 NamedTextColor.YELLOW
-            ),
+            ).decoration(TextDecoration.ITALIC, false),
             Component.text(
                 "Run /spearconfig refresh after removing spears.",
                 NamedTextColor.DARK_GRAY
-            )
+            ).decoration(TextDecoration.ITALIC, false)
         ));
         barrier.setItemMeta(meta);
         return barrier;
+    }
+
+    private static void showTitle(Component title, Component subtitle) {
+        Title display = Title.title(
+            title,
+            subtitle,
+            Title.Times.times(
+                Duration.ofMillis(300),
+                Duration.ofSeconds(2),
+                Duration.ofMillis(500)
+            )
+        );
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.showTitle(display);
+        }
     }
 }

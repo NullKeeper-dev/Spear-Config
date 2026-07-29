@@ -33,7 +33,9 @@ public final class PluginSettings {
 
     private final SpearConfigPlugin plugin;
     private final EnumMap<SpearTier, Integer> limits = new EnumMap<>(SpearTier.class);
+    private final EnumMap<SpearTier, Boolean> limitEnabled = new EnumMap<>(SpearTier.class);
     private final EnumMap<AttackType, Integer> cooldowns = new EnumMap<>(AttackType.class);
+    private final EnumMap<AttackType, Boolean> cooldownEnabled = new EnumMap<>(AttackType.class);
     private final Map<NamespacedKey, Enchantment> compatibleEnchantments = new LinkedHashMap<>();
     private final Map<NamespacedKey, EnchantmentRule> enchantmentRules = new LinkedHashMap<>();
 
@@ -44,7 +46,8 @@ public final class PluginSettings {
     private DisplayColor color;
     private boolean revealEnabled;
     private int revealInterval;
-    private boolean announcements;
+    private boolean chatAnnouncements;
+    private boolean titleAnnouncements;
 
     public PluginSettings(SpearConfigPlugin plugin) {
         this.plugin = plugin;
@@ -52,12 +55,19 @@ public final class PluginSettings {
 
     public void reload() {
         FileConfiguration config = plugin.getConfig();
-        boolean changed = false;
+        boolean migrated = migrateLegacyConfig(config);
+        boolean changed = migrated;
+        if (migrated) {
+            plugin.getLogger().info("Migrated legacy v0.1 configuration to the v1.0 schema.");
+        }
 
         for (SpearTier tier : SpearTier.values()) {
-            int value = Math.max(0, config.getInt("limits." + tier.key(), 0));
+            String path = "limits." + tier.key();
+            boolean enabled = config.getBoolean(path + ".enabled", false);
+            int value = Math.max(0, config.getInt(path + ".amount", 0));
+            limitEnabled.put(tier, enabled);
             limits.put(tier, value);
-            changed |= normalize(config, "limits." + tier.key(), value);
+            changed |= normalize(config, path + ".amount", value);
         }
 
         blockMobDrop = config.getBoolean("blockMobDrop", true);
@@ -65,12 +75,16 @@ public final class PluginSettings {
         glow = config.getBoolean("glow", false);
         tab = config.getBoolean("tab", false);
         revealEnabled = config.getBoolean("reveal.enabled", false);
-        announcements = config.getBoolean("announcements", true);
+        chatAnnouncements = config.getBoolean("announcements.chat", true);
+        titleAnnouncements = config.getBoolean("announcements.title", true);
 
         for (AttackType type : AttackType.values()) {
-            int value = Math.max(0, config.getInt("cooldown." + type.key(), 0));
+            String path = "cooldown." + type.key();
+            boolean enabled = config.getBoolean(path + ".enabled", false);
+            int value = Math.max(0, config.getInt(path + ".seconds", 0));
+            cooldownEnabled.put(type, enabled);
             cooldowns.put(type, value);
-            changed |= normalize(config, "cooldown." + type.key(), value);
+            changed |= normalize(config, path + ".seconds", value);
         }
 
         revealInterval = Math.max(
@@ -88,6 +102,44 @@ public final class PluginSettings {
         if (changed) {
             plugin.saveConfig();
         }
+    }
+
+    static boolean migrateLegacyConfig(FileConfiguration config) {
+        boolean changed = false;
+
+        for (SpearTier tier : SpearTier.values()) {
+            String path = "limits." + tier.key();
+            Object legacy = config.get(path);
+            if (legacy instanceof Number number) {
+                int amount = Math.max(0, number.intValue());
+                config.set(path, null);
+                config.set(path + ".enabled", amount > 0);
+                config.set(path + ".amount", amount);
+                changed = true;
+            }
+        }
+
+        for (AttackType type : AttackType.values()) {
+            String path = "cooldown." + type.key();
+            Object legacy = config.get(path);
+            if (legacy instanceof Number number) {
+                int seconds = Math.max(0, number.intValue());
+                config.set(path, null);
+                config.set(path + ".enabled", seconds > 0);
+                config.set(path + ".seconds", seconds);
+                changed = true;
+            }
+        }
+
+        Object legacyAnnouncements = config.get("announcements");
+        if (legacyAnnouncements instanceof Boolean enabled) {
+            config.set("announcements", null);
+            config.set("announcements.chat", enabled);
+            config.set("announcements.title", enabled);
+            changed = true;
+        }
+
+        return changed;
     }
 
     private boolean discoverCompatibleEnchantments(FileConfiguration config) {
@@ -150,8 +202,16 @@ public final class PluginSettings {
         return limits.getOrDefault(tier, 0);
     }
 
+    public boolean limitEnabled(SpearTier tier) {
+        return limitEnabled.getOrDefault(tier, false);
+    }
+
     public int cooldown(AttackType type) {
         return cooldowns.getOrDefault(type, 0);
+    }
+
+    public boolean cooldownEnabled(AttackType type) {
+        return cooldownEnabled.getOrDefault(type, false);
     }
 
     public boolean blockMobDrop() {
@@ -182,8 +242,12 @@ public final class PluginSettings {
         return revealInterval;
     }
 
-    public boolean announcements() {
-        return announcements;
+    public boolean chatAnnouncements() {
+        return chatAnnouncements;
+    }
+
+    public boolean titleAnnouncements() {
+        return titleAnnouncements;
     }
 
     public List<Enchantment> compatibleEnchantments() {

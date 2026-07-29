@@ -56,6 +56,9 @@ public final class AttackCooldownListener implements Listener {
     }
 
     private void check(Player player, AttackType type, Cancellation cancellation) {
+        if (!settings.cooldownEnabled(type)) {
+            return;
+        }
         CooldownManager.CooldownResult result = cooldowns.tryUse(
             player.getUniqueId(),
             type,

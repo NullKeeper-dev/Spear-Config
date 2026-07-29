@@ -49,6 +49,8 @@ public final class SpearConfigCommand implements CommandExecutor, TabCompleter {
         "color"
     );
     private static final List<String> TOGGLE_OPTIONS = List.of(
+        "limit",
+        "cooldown",
         "blockmobdrop",
         "enchantable",
         "glow",
@@ -158,9 +160,13 @@ public final class SpearConfigCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        plugin.getConfig().set("limits." + tier.get().key(), amount);
+        plugin.getConfig().set("limits." + tier.get().key() + ".amount", amount);
         plugin.applyConfigurationChanges();
-        success(sender, "Set the " + tier.get().key() + " spear limit to " + amount + ".");
+        success(
+            sender,
+            "Set the " + tier.get().key() + " spear limit to " + amount
+                + "; its master switch is " + enabledText(settings.limitEnabled(tier.get())) + "."
+        );
         return true;
     }
 
@@ -176,9 +182,14 @@ public final class SpearConfigCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        plugin.getConfig().set("cooldown." + type.get().key(), seconds);
+        plugin.getConfig().set("cooldown." + type.get().key() + ".seconds", seconds);
         plugin.applyConfigurationChanges();
-        success(sender, "Set the " + type.get().key() + " cooldown to " + seconds + " seconds.");
+        success(
+            sender,
+            "Set the " + type.get().key() + " cooldown to " + seconds
+                + " seconds; its master switch is "
+                + enabledText(settings.cooldownEnabled(type.get())) + "."
+        );
         return true;
     }
 
@@ -217,12 +228,35 @@ public final class SpearConfigCommand implements CommandExecutor, TabCompleter {
     }
 
     private boolean toggle(CommandSender sender, String[] args) {
-        if (args.length != 2 || !TOGGLE_OPTIONS.contains(args[1].toLowerCase(Locale.ROOT))) {
-            error(sender, "Usage: /spearconfig toggle <" + String.join("|", TOGGLE_OPTIONS) + ">");
+        if (args.length < 2 || !TOGGLE_OPTIONS.contains(args[1].toLowerCase(Locale.ROOT))) {
+            error(sender, "Usage: /spearconfig toggle <setting> [tier|attack|announcement-mode]");
             return true;
         }
 
         String option = args[1].toLowerCase(Locale.ROOT);
+        if ("limit".equals(option)) {
+            return toggleLimit(sender, args);
+        }
+        if ("cooldown".equals(option)) {
+            return toggleCooldown(sender, args);
+        }
+        if ("announcements".equals(option) && args.length == 3) {
+            return toggleAnnouncementMode(sender, args);
+        }
+        if (args.length != 2) {
+            error(sender, "That toggle does not accept another argument.");
+            return true;
+        }
+
+        if ("announcements".equals(option)) {
+            boolean enabled = !(settings.chatAnnouncements() && settings.titleAnnouncements());
+            plugin.getConfig().set("announcements.chat", enabled);
+            plugin.getConfig().set("announcements.title", enabled);
+            plugin.applyConfigurationChanges();
+            success(sender, "All announcement modes are now " + enabledText(enabled) + ".");
+            return true;
+        }
+
         String path = switch (option) {
             case "blockmobdrop" -> "blockMobDrop";
             case "reveal" -> "reveal.enabled";
@@ -231,7 +265,68 @@ public final class SpearConfigCommand implements CommandExecutor, TabCompleter {
         boolean enabled = !plugin.getConfig().getBoolean(path);
         plugin.getConfig().set(path, enabled);
         plugin.applyConfigurationChanges();
-        success(sender, option + " is now " + (enabled ? "enabled" : "disabled") + ".");
+        success(sender, option + " is now " + enabledText(enabled) + ".");
+        return true;
+    }
+
+    private boolean toggleLimit(CommandSender sender, String[] args) {
+        if (args.length != 3) {
+            error(sender, "Usage: /spearconfig toggle limit <tier>");
+            return true;
+        }
+        Optional<SpearTier> tier = SpearTier.fromKey(args[2]);
+        if (tier.isEmpty()) {
+            error(sender, "Choose wood, stone, copper, iron, gold, diamond, or netherite.");
+            return true;
+        }
+
+        boolean enabled = !settings.limitEnabled(tier.get());
+        plugin.getConfig().set("limits." + tier.get().key() + ".enabled", enabled);
+        plugin.applyConfigurationChanges();
+        success(
+            sender,
+            tier.get().displayName() + " spear limits are now " + enabledText(enabled) + "."
+        );
+        return true;
+    }
+
+    private boolean toggleCooldown(CommandSender sender, String[] args) {
+        if (args.length != 3) {
+            error(sender, "Usage: /spearconfig toggle cooldown <jab|lunge>");
+            return true;
+        }
+        Optional<AttackType> type = AttackType.fromKey(args[2]);
+        if (type.isEmpty()) {
+            error(sender, "Choose jab or lunge.");
+            return true;
+        }
+
+        boolean enabled = !settings.cooldownEnabled(type.get());
+        plugin.getConfig().set("cooldown." + type.get().key() + ".enabled", enabled);
+        plugin.applyConfigurationChanges();
+        success(sender, type.get().displayName() + " cooldowns are now " + enabledText(enabled) + ".");
+        return true;
+    }
+
+    private boolean toggleAnnouncementMode(CommandSender sender, String[] args) {
+        String mode = args[2].toLowerCase(Locale.ROOT);
+        String path;
+        boolean current;
+        if ("chat".equals(mode)) {
+            path = "announcements.chat";
+            current = settings.chatAnnouncements();
+        } else if ("title".equals(mode)) {
+            path = "announcements.title";
+            current = settings.titleAnnouncements();
+        } else {
+            error(sender, "Usage: /spearconfig toggle announcements <chat|title>");
+            return true;
+        }
+
+        boolean enabled = !current;
+        plugin.getConfig().set(path, enabled);
+        plugin.applyConfigurationChanges();
+        success(sender, mode + " announcements are now " + enabledText(enabled) + ".");
         return true;
     }
 
@@ -326,7 +421,14 @@ public final class SpearConfigCommand implements CommandExecutor, TabCompleter {
             "/spearconfig set <limit|cooldown|revealinterval|color> ...",
             NamedTextColor.YELLOW
         ));
-        sender.sendMessage(Component.text("/spearconfig toggle <setting>", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text(
+            "/spearconfig toggle <setting> [tier|attack|announcement-mode]",
+            NamedTextColor.YELLOW
+        ));
+        sender.sendMessage(Component.text(
+            "  limit <tier> | cooldown <jab|lunge> | announcements <chat|title>",
+            NamedTextColor.GRAY
+        ));
         sender.sendMessage(Component.text(
             "/spearconfig enchantlevel <enchantment> <max-level>",
             NamedTextColor.YELLOW
@@ -355,8 +457,8 @@ public final class SpearConfigCommand implements CommandExecutor, TabCompleter {
         if ("set".equals(root)) {
             return completeSet(args);
         }
-        if ("toggle".equals(root) && args.length == 2) {
-            return partial(args[1], TOGGLE_OPTIONS);
+        if ("toggle".equals(root)) {
+            return completeToggle(args);
         }
         if ("enchantlevel".equals(root)) {
             if (args.length == 2) {
@@ -411,6 +513,27 @@ public final class SpearConfigCommand implements CommandExecutor, TabCompleter {
         return List.of();
     }
 
+    private List<String> completeToggle(String[] args) {
+        if (args.length == 2) {
+            return partial(args[1], TOGGLE_OPTIONS);
+        }
+        if (args.length == 3) {
+            return switch (args[1].toLowerCase(Locale.ROOT)) {
+                case "limit" -> partial(
+                    args[2],
+                    Arrays.stream(SpearTier.values()).map(SpearTier::key).toList()
+                );
+                case "cooldown" -> partial(
+                    args[2],
+                    Arrays.stream(AttackType.values()).map(AttackType::key).toList()
+                );
+                case "announcements" -> partial(args[2], List.of("chat", "title"));
+                default -> List.of();
+            };
+        }
+        return List.of();
+    }
+
     private List<String> enchantmentKeys(boolean allowed) {
         return settings.compatibleEnchantments().stream()
             .filter(enchantment -> settings.isAllowed(enchantment) == allowed)
@@ -447,6 +570,10 @@ public final class SpearConfigCommand implements CommandExecutor, TabCompleter {
     private static Integer positiveInteger(String value) {
         Integer parsed = nonNegativeInteger(value);
         return parsed != null && parsed > 0 ? parsed : null;
+    }
+
+    private static String enabledText(boolean enabled) {
+        return enabled ? "enabled" : "disabled";
     }
 
     private static void success(CommandSender sender, String message) {

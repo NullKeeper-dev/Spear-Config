@@ -11,8 +11,8 @@
 
 | Tier-aware limits | Combat controls | Enchantment policy | Wielder awareness |
 | --- | --- | --- | --- |
-| Seven independent crafting caps with blocked-recipe feedback | Separate Paper-native jab and lunge cooldowns | Runtime-discovered allow-list and maximum levels | Colored glow, tab names, dropped items, and position broadcasts |
-| Online inventory, ender chest, and nested-shulker recounting | Natural mob spear-drop suppression | Enchanting-table and anvil enforcement | One symmetric 45-slot GUI for every setting |
+| Seven independently enabled crafting caps with blocked-recipe feedback | Separately enabled Paper-native jab and lunge cooldowns | Runtime-discovered allow-list and maximum levels | Colored glow, tab names, dropped items, and position broadcasts |
+| Online inventory, ender chest, and nested-shulker recounting | Natural mob spear-drop suppression | Enchanting-table and anvil enforcement | A vertically and horizontally balanced 45-slot GUI |
 
 ## See it in action
 
@@ -30,7 +30,7 @@ The recipe result becomes an explanatory barrier, while the craft event remains 
 
 ### Control only the enchantments Paper says are valid
 
-Compatible enchantments are discovered from the running server and receive individual allow and level controls.
+Compatible enchantments are discovered from the running server and presented as readable, paginated book rows with individual allow and exact-level controls.
 
 ![Spear enchantment controls](INSERT IMAGE LINK HERE)
 
@@ -52,19 +52,19 @@ Optional interval broadcasts show each inventory owner's name, dimension, and co
 ## Use
 
 1. Give administrators `spearconfig.admin`; operators receive it by default.
-2. Run `/spearconfig gui` to open the symmetric settings menu. Left-click increases numeric values, right-click decreases them, and shift-click changes them by 10.
-3. Set tier limits with `/spearconfig set limit <tier> <amount>`. Valid tiers are `wood`, `stone`, `copper`, `iron`, `gold`, `diamond`, and `netherite`; `0` is unlimited.
-4. Set independent combat delays with `/spearconfig set cooldown <jab|lunge> <seconds>`; `0` disables the chosen delay.
-5. Use `/spearconfig toggle <setting>` for `blockmobdrop`, `enchantable`, `glow`, `tab`, `reveal`, or `announcements`.
+2. Run `/spearconfig gui` to open the symmetric settings menu. Click a numeric item, type an exact non-negative integer in chat, or type `cancel`; the same page reopens automatically.
+3. Set a tier's number with `/spearconfig set limit <tier> <amount>`, then independently enable or disable enforcement with `/spearconfig toggle limit <tier>`. Valid tiers are `wood`, `stone`, `copper`, `iron`, `gold`, `diamond`, and `netherite`. An enabled amount of `0` blocks every craft; a disabled limit is unlimited.
+4. Set a combat delay with `/spearconfig set cooldown <jab|lunge> <seconds>`, then control its master switch with `/spearconfig toggle cooldown <jab|lunge>`. A value of `0` is a real zero-second delay and does not change the switch.
+5. Use `/spearconfig toggle <setting>` for `blockmobdrop`, `enchantable`, `glow`, `tab`, or `reveal`. Use `/spearconfig toggle announcements <chat|title>` for the two independent announcement channels; `/spearconfig toggle announcements` sets both together.
 6. Configure the shared visual color with `/spearconfig set color <color>` and the reveal task with `/spearconfig set revealinterval <seconds>`. The reveal minimum is 5 seconds.
-7. Manage the dynamic enchantment policy with `/spearconfig whitelist add|remove|list` and `/spearconfig enchantlevel <enchantment> <max-level>`.
+7. Manage the dynamic enchantment policy with `/spearconfig whitelist add|remove|list` and `/spearconfig enchantlevel <enchantment> <max-level>`. The GUI groups three readable enchantment rows per page and places the master enchanting switch on the last page.
 8. Run `/spearconfig refresh` to recount, or `/spearconfig reload` after editing `config.yml`.
 
 The root command also accepts `/spearcfg` and `/scconfig`. Every command and argument supports tab completion.
 
-The default configuration enables mob-drop blocking, spear enchanting, and announcements. All craft limits and attack cooldowns are disabled, the shared color is gold, position reveals run every 300 seconds when enabled, and compatible enchantments start allowed at their natural maximum levels.
+The default configuration enables mob-drop blocking, spear enchanting, chat announcements, and title announcements. Every craft-limit and cooldown master switch starts disabled with a value of `0`; the shared color is gold, position reveals run every 300 seconds when enabled, and compatible enchantments start allowed at their natural maximum levels.
 
-> **Tip:** A refresh scans online player inventories, their ender chests, and nested shulker boxes. It intentionally does not scan offline players or arbitrary world containers.
+> **Tip:** Upgrading from 0.1 automatically migrates scalar limits, cooldowns, and the former announcement switch. Existing positive values become enabled; existing zero values become disabled with a retained value of zero. A refresh scans online player inventories, their ender chests, and nested shulker boxes, but not offline players or arbitrary world containers.
 
 <details>
 <summary><strong>Build from source</strong></summary>

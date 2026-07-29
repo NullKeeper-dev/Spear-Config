@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.0.0]
+
+### Breaking changes
+
+- Replaced scalar `limits.<tier>` values with independent `enabled` and `amount` fields. An enabled amount of `0` now blocks every craft; disabling the tier's master switch makes it unlimited.
+- Replaced scalar `cooldown.jab` and `cooldown.lunge` values with independent `enabled` and `seconds` fields. Zero is now a valid zero-second value instead of changing whether the cooldown is enabled.
+- Replaced the global `announcements` boolean with independent `announcements.chat` and `announcements.title` switches, both enabled by default.
+- Added automatic migration from the 0.1 schema: positive legacy limits and cooldowns become enabled, zero values become disabled, and the legacy announcement value is copied to both channels.
+
+### Added
+
+- Added `/spearconfig toggle limit <tier>`, `/spearconfig toggle cooldown <jab|lunge>`, and `/spearconfig toggle announcements <chat|title>` with full tab completion.
+- Added exact integer entry through chat for every numeric GUI control, including `cancel`, validation, timeout handling, and return to the originating page.
+- Added title announcements for successful crafts and newly reached tier limits.
+- Added automated tests for 0.1-to-1.0 configuration migration.
+
+### Changed
+
+- Redesigned every category page around both horizontal and vertical symmetry, with values above the true center and matching switches below.
+- Rebuilt the enchantment browser as paginated three-row book controls with readable names, five visual level indicators, per-enchantment allow switches, and the global enchanting switch on the final page.
+- Removed click-spam numeric adjustments in favor of direct integer entry.
+- Made every custom crafting-barrier name and lore line explicitly non-italic.
+
+### Compatibility notes
+
+- `CraftLimitListener` still changes `PrepareItemCraftEvent` results and cancels `CraftItemEvent` when an enabled limit would be exceeded; recipe or crafting plugins acting at the same priority may compete with it.
+- `AttackCooldownListener` still cancels Paper's `PrePlayerAttackEntityEvent` and `EntityLungeEvent`; combat plugins or ProtocolLib listeners can be sensitive to event/listener ordering.
+- `ChatInputManager` consumes an administrator's next `AsyncChatEvent` while exact numeric input is pending; chat-formatting or moderation plugins at other priorities may observe or compete with that cancelled message.
+
 ## [0.1.0]
 
 ### Added

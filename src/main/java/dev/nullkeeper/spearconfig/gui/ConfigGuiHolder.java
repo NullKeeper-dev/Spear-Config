@@ -17,14 +17,13 @@ import org.bukkit.inventory.InventoryHolder;
 public final class ConfigGuiHolder implements InventoryHolder {
     private final GuiPage page;
     private final int enchantmentPage;
-    private final NamespacedKey enchantmentKey;
-    private final Map<Integer, NamespacedKey> enchantmentSlots = new HashMap<>();
+    private final Map<Integer, NamespacedKey> enchantmentLevelSlots = new HashMap<>();
+    private final Map<Integer, NamespacedKey> enchantmentToggleSlots = new HashMap<>();
     private Inventory inventory;
 
-    ConfigGuiHolder(GuiPage page, int enchantmentPage, NamespacedKey enchantmentKey) {
+    ConfigGuiHolder(GuiPage page, int enchantmentPage) {
         this.page = page;
         this.enchantmentPage = enchantmentPage;
-        this.enchantmentKey = enchantmentKey;
     }
 
     public GuiPage page() {
@@ -35,12 +34,12 @@ public final class ConfigGuiHolder implements InventoryHolder {
         return enchantmentPage;
     }
 
-    public NamespacedKey enchantmentKey() {
-        return enchantmentKey;
+    public Map<Integer, NamespacedKey> enchantmentLevelSlots() {
+        return enchantmentLevelSlots;
     }
 
-    public Map<Integer, NamespacedKey> enchantmentSlots() {
-        return enchantmentSlots;
+    public Map<Integer, NamespacedKey> enchantmentToggleSlots() {
+        return enchantmentToggleSlots;
     }
 
     void setInventory(Inventory inventory) {

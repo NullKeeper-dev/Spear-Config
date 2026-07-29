@@ -1,20 +1,39 @@
-# A limit of 0 allows unlimited crafting for that spear tier.
+# Each tier has an independent master toggle and amount.
+# An enabled limit of 0 allows no spears of that tier to be crafted.
 limits:
-  wood: 0
-  stone: 0
-  copper: 0
-  iron: 0
-  gold: 0
-  diamond: 0
-  netherite: 0
+  wood:
+    enabled: false
+    amount: 0
+  stone:
+    enabled: false
+    amount: 0
+  copper:
+    enabled: false
+    amount: 0
+  iron:
+    enabled: false
+    amount: 0
+  gold:
+    enabled: false
+    amount: 0
+  diamond:
+    enabled: false
+    amount: 0
+  netherite:
+    enabled: false
+    amount: 0
 
 # Remove spear drops from naturally spear-carrying mobs.
 blockMobDrop: true
 
-# Cooldowns are in seconds. A value of 0 disables that cooldown.
+# Each attack cooldown has an independent master toggle.
 cooldown:
-  jab: 0
-  lunge: 0
+  jab:
+    enabled: false
+    seconds: 0
+  lunge:
+    enabled: false
+    seconds: 0
 
 # Compatible enchantments are discovered from Paper's registry on startup.
 # Each discovered key receives:
@@ -32,4 +51,6 @@ reveal:
   enabled: false
   interval: 300
 
-announcements: true
+announcements:
+  chat: true
+  title: true
