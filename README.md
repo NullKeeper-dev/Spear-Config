@@ -1,6 +1,5 @@
 <div align="center">
-  <img src="https://cdn.modrinth.com/data/wK0KsjhL/802bca3b5eeff0585f08f7fdb0a2b65678843291_96.webp" alt="Spear Config icon" width="128">
-  <h1>Spear Config</h1>
+  <img src="https://cdn.modrinth.com/data/wK0KsjhL/images/da9c3fda01c8eda0e6b97e471fe3129ca41c3a90.png" alt="Spear Config icon">
   <p>One polished control surface for every vanilla spear on Paper and compatible forks.</p>
   <p>
     <img alt="Paper and Purpur" src="https://img.shields.io/badge/platform-Paper%20%7C%20Purpur-1f8acb">
